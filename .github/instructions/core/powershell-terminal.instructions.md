@@ -9,7 +9,7 @@ applyTo: "**"
 <!-- repository: https://github.com/aktsmm/Agent-Customization -->
 <!-- license: CC BY-NC-SA 4.0 -->
 <!-- copyright: Copyright (c) 2025 aktsmm -->
-<!-- updated: 2026-11-20 -->
+<!-- updated: 2026-11-27 -->
 
 # PowerShell Terminal Instructions
 
@@ -24,7 +24,7 @@ applyTo: "**"
 - コマンドは PowerShell 互換で書く（Bash 構文を混ぜない）。
 - Bash heredoc (`<<EOF` / `<<'PATCH'`) や patch 本文を terminal に送らず、ファイル編集ツールか短い単発コマンドを使う。
 - 連結は `;`（`&&` は使わない）、出力破棄は `$null`（`/dev/null` は使わない）を使う。
-- 検証対象の native command を `;` で連結するときは、各実行直後に `$LASTEXITCODE` を確認するか、単発実行に分ける。前の失敗でも後続が実行され、最後の成功が結果を上書きするため。
+- 検証対象の native command を `;` で連結するときは、各実行直後に `$LASTEXITCODE` を確認するか、単発実行に分ける。前の失敗でも後続が実行され、最後の成功が結果を上書きするため。`| Select-Object -First/-Last` を付けた native command の `$LASTEXITCODE` は上流の終了を反映しないことがある（出力は成功でも 1 になった）。終了コードで判定するときは出力を変数へ受けてから直後に読む。
 - `foreach (...) { ... } | Format-Table` のように statement form 直後へ pipe しない。結果を変数に受けてから pipe するか、pipeline-native な `ForEach-Object` を使う（`An empty pipe element is not allowed` 回避）。
 - `pwsh -File script.ps1 -Names a,b` は、カンマ区切りが配列でなく 1 つの文字列になる。配列パラメーターを渡すときは `pwsh -NoProfile -Command "& '<script>' -Names @('a','b')"` を使う。
 - `python -c "..."` に複数行コードを埋め込まない。1行で済まなければスクリプトファイルと編集ツールを使う。

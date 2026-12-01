@@ -196,17 +196,11 @@ PREPARE -> RESEARCH -> EVALUATE -> OUTPUT
 - 実際に提供された Web fetch で元ソースを確認する
 - 優先度は公式ドキュメント -> 公式ブログ -> 技術ブログ
 
-### Fallback: DuckDuckGo HTML
+### Fallback: Brave API 直接呼び出し
 
-Brave API が使えない・429 が続く場合は、提供された Web fetch で DuckDuckGo HTML 版を取得する。
-
-```
-https://html.duckduckgo.com/html/?q=<URL-encoded-query>
-```
+Brave MCP が起動しない・429 が続く場合は、環境変数 `BRAVE_API_KEY` で Brave Search API を直接呼ぶ。キーは出力・ログに出さない。DuckDuckGo HTML は人間確認ページが返るため使わない。
 
 - 取得の可否と本文の有無を確認し、取得成功を推測しない
-- タイトル・URL・スニペットが返る
-- API キー不要、レート制限も緩い
 
 ### 検索経路が使えない場合
 
@@ -279,10 +273,10 @@ https://html.duckduckgo.com/html/?q=<URL-encoded-query>
 | --- | --- |
 | 検索エラー | 一時的な取得失敗だけ同条件で1回再試行し、続く場合は利用可能な別ソースへ切り替える |
 | ソースアクセス不可 | 代替ソースへ切り替える |
-| Brave 429 | 直列で1回だけ再試行し、続く場合は DuckDuckGo HTML へフォールバック |
+| Brave 429 | 直列で1回だけ再試行し、続く場合は Brave API 直接呼び出しへフォールバック |
 | 連続3回失敗 | ユーザーへ報告して続行判断を求める |
 
-フォールバック優先順位: `brave_web_search` → DuckDuckGo HTML → 既知の公式 URL / 提供資料。認証・権限拒否はフォールバック対象にしない。
+フォールバック優先順位: `brave_web_search` → Brave API 直接呼び出し → 既知の公式 URL / 提供資料。認証・権限拒否はフォールバック対象にしない。
 
 ## Done Criteria
 

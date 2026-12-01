@@ -8,7 +8,7 @@ applyTo: "**/*benchmark*.{js,mjs,cjs,ts,py,ps1,md,json},**/*comparison*.{js,mjs,
 <!-- repository: https://github.com/aktsmm/Agent-Customization -->
 <!-- license: CC BY-NC-SA 4.0 -->
 <!-- copyright: Copyright (c) 2025 aktsmm -->
-<!-- updated: 2026-09-22 -->
+<!-- updated: 2026-11-30 -->
 
 # AI CLI Benchmark Cache
 
@@ -35,6 +35,7 @@ Copilot CLI、Codex CLI、直接 API の性能・token・費用を比較する�
 - usage は通常入力、cache read、cache write、出力、reasoningを別列で保存する。`input_tokens` が cache区分を内包するか、区分が排他的かを provider schema で確認するまで合算しない。
 - cache write は cache hit ではない。cache-write料金がある model では費用に影響するため、readと分けて掲載する。
 - 時間は `1 request`、`serial total`、`fresh-process end to end`などの境界を明記する。異なる境界をmodel単体速度として比較しない。
+- 時間の改善前後の比較は、処理単体と通信込み（end-to-end）を別の値で報告し、負荷条件を明記する。通信往復が大きい場合は実測した往復時間を分けて示し、処理単体の倍率を全体の倍率として扱わない。
 - `uncached run`とは呼ばず、観測事実に合わせて`cache read 0 run`または`cache-observed run`と書く。
 
 ## References

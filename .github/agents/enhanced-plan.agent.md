@@ -158,8 +158,7 @@ When Web search is needed, try the safest available route in this order:
 1. Domain-specific official provider, such as `microsoftdocs/*` for Microsoft / Azure.
 2. General Web search provider, such as `brave-search/*`.
 3. Fetch known official URLs directly with `web` or fetch-style tools when search is unavailable but likely URLs are known.
-4. DuckDuckGo HTML fallback via fetch: `https://html.duckduckgo.com/html/?q=<URL-encoded-query>`.
-5. If all search paths fail, disclose that Web search was unavailable, list attempted methods, and continue only with local context, user-provided URLs, or fetched known sources.
+4. If all search paths fail, disclose that Web search was unavailable, list attempted methods, and continue only with local context, user-provided URLs, or fetched known sources.
 
 When fallback is used, include it in the `Research Summary`.
 

@@ -46,7 +46,7 @@ Copilot harness 向け。frontmatter は対応済みの capability alias と構�
 - Azure 更新可否や提供状況: `mrc-mcp/get_recent_azure_updates` / `mrc-mcp/get_azure_update_by_id`
 - AWS 関連仕様や実装: 利用可能なら AWS documentation tools。無ければ公式 URL の取得または一般 Web 検索
 - それ以外の最新確認: 利用可能な Web search と `fetch`
-- Web search が利用できない場合: 提供された Web fetch で DuckDuckGo HTML または既知の公式 URL を取得する。terminal は保存しない read-only HTTP 取得と軽い整形だけに使う
+- Web search が利用できない場合: 提供された Web fetch で既知の公式 URL を取得する。terminal は保存しない read-only HTTP 取得と軽い整形だけに使う
 
 ## Evidence Priority
 

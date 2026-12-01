@@ -43,13 +43,10 @@ Web 検索、ページ取得、最新情報確認、出典付き調査を行う�
 
 ## Fallbacks
 
-Brave の 429 は、失敗した query を直列で 1 回だけ再試行する（並列実行直後も同じ）。429 が続くか Brave が利用不可なら DuckDuckGo HTML で候補 URL を集め、重要な判断は元ページを Fetch して確認する。
+Brave の 429 は、失敗した query を直列で 1 回だけ再試行する（並列実行直後も同じ）。429 が続くか Brave MCP が起動しない場合は、環境変数 `BRAVE_API_KEY` で Brave Search API を直接呼ぶ（`X-Subscription-Token` ヘッダー、キーは出力・ログに出さない）。重要な判断は元ページを Fetch して確認する。
 
-```text
-https://html.duckduckgo.com/html/?q=<URL-encoded-query>
-```
-
-- Brave / DuckDuckGo で候補が足りない場合に限り、組み込みの `web_search` を read-only の URL 収集専用に使う。build / test / install / deploy / format / mutation には使わない。
+- DuckDuckGo HTML は bot 判定の人間確認ページが返るため使わない。確認ページの突破も試みない。
+- Brave で候補が足りない場合に限り、組み込みの `web_search` が利用できるホストでは read-only の URL 収集専用に使う。build / test / install / deploy / format / mutation には使わない。
 - 既知 URL の Fetch がブロック、タイムアウト、または利用不可なら、PowerShell では `Invoke-WebRequest -Uri <url> -Method Get -OutFile <tmp> -PassThru` を第一候補にする。HTTP ステータス、リダイレクト先、保存した本文を同じ経路で確認できる。
 - `Invoke-WebRequest` が失敗した場合は、`curl.exe -L --fail -o <tmp> <url>` を第二候補にする。TLS 検証を無効にするオプションは使わず、両方失敗した場合は未検証とする。
 - 日本語ページ、大容量ページ、バイナリは標準出力へパイプせず、`-OutFile` または `-o` で一時ファイルへ保存する。UTF-8 と期待する本文、応答サイズ、本文終端を確認し、重要な取得では別経路のバイト数またはハッシュも照合して一時ファイルを削除する。

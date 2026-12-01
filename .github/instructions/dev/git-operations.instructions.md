@@ -9,7 +9,7 @@ applyTo: "**"
 <!-- repository: https://github.com/aktsmm/Agent-Customization -->
 <!-- license: CC BY-NC-SA 4.0 -->
 <!-- copyright: Copyright (c) 2025 aktsmm -->
-<!-- updated: 2026-11-20 -->
+<!-- updated: 2026-11-27 -->
 
 # Git Operations Instructions
 
@@ -17,6 +17,7 @@ applyTo: "**"
 
 - 明示指示なしの `git push` は禁止（コミットまで可）。同じ repo を自動 push する別プロセス（scheduler の cycle 等）があれば自分の commit も公開されるため、公開させたくない commit は pusher の有無を確認してから作る。
 - Git 管理下で、そのワークスペースがコミットを明示的に禁止していなければ、作業がひと段落したタイミングで自分の変更だけを適度にコミットしてよい（都度の許可は不要）。add 前に自分の変更か確認し、他の変更が混在するときは分類して確認する。
+- 利用先の checkout が明確で、対象への並行変更がなく、隔離が指示されていなければ、その checkout に反映する。過去の push 履歴や対象外の未コミット変更だけを理由に、別ブランチや worktree を作らない。自動 push による公開リスクは上の push 禁止ルールに従い、別に判断する。
 - 別 worktree で動く自動実行では、着手前に利用先の checkout・ブランチ・基準コミットを照合する。依頼に反映が含まれる場合は、作業側の保存・コミットを完了とせず、利用先で対象ファイルと反映コミットを検証する。競合や他の未コミット編集があれば上書きせず、未反映として報告する。別 worktree から承認済みの push を行った場合は、送信先を追跡する元の checkout の ahead/behind も確認し、リモート反映の成否と分けて報告する。
 - 大規模リポジトリで worktree を作るときは、必要なパスだけの checkout を優先する。checkout 中断後の大量削除はコミットしない。作業用 worktree を片づける前に、実行中の処理、固有の変更（未追跡を含む）、未反映コミットの有無を確認する。不要と確認できた登録済み worktree は `git worktree remove` で片づける。片づけ自体のコミットは不要。
 - `git push` 前は対象 remote を `git fetch` し、`git rev-list --left-right --count 'HEAD...@{upstream}'` などでahead/behindを再計算する。stale tracking refや記憶上の状態を根拠にpushしない。
@@ -41,7 +42,7 @@ applyTo: "**"
 
 ## Issue-Linked Delivery
 
-- ユーザーが Issue に紐づく release / PR / merge を明示指示した作業は、配布・マージの完了を実物（公開物のバイト照合、merge 済み commit など）で確認してから、その Issue へ結果をコメントし、完了なら閉じる。この指示範囲内の Issue 操作に追加の確認はしない。release 指示のない push / tag / publish は行わず、Issue も閉じない。
+- ユーザーが Issue に紐づく release / PR / merge を明示指示した作業、または「release と Issue クローズは毎回言わなくてもやる」と常設指示した場合の Issue 解消の修正は、配布・マージの完了を実物（公開物のバイト照合、merge 済み commit など）で確認してから、その Issue へ結果をコメントし、完了なら閉じる。品質 gate を通り、配布対象・version・公開先が一意であれば、release 指示を待たず、最後に「release しますか」と聞いて止まらない。この範囲内の Issue 操作に追加の確認はしない。Issue を解消しない作業の push / tag / publish は明示指示がない限り行わず、Issue も閉じない。
 - コメントは Issue の言語に合わせ、release / commit / PR へのリンクと、確認できた検証・未検証を分けて書く。未確認を検証済みと書かない。
 - 一部のチャネルだけ公開、失敗、未照合、PR 未マージなどの部分状態では閉じない。部分状態と再開条件を報告する。
 - 閉じる順序は コメント → `gh issue close --reason completed` とし、投稿後に state とコメント数を読み戻して確認する。PR 作成だけでは完了扱いにしない。
@@ -79,4 +80,6 @@ applyTo: "**"
 - `gh api` は `-f` / `-F` を付けると既定が POST になり、`search/issues` などの GET 専用 endpoint が private repo で 404 になる。読み取りは `-X GET` を明示する（repo 不在や権限不足と誤判定しない）。
 - `Resource protected by organization SAML enforcement`（HTTP 403）は microsoft / MicrosoftDocs など SAML 必須 org の未認可で、repo 不在や削除ではない。エラー出力の SSO 認可 URL をユーザーに承認してもらい、別 token や別経路で迂回しない。認可前でも `gh search`（repo 指定なし）は公開項目を返すが、`--repo` 付き検索と `gh api` / `gh issue view` は失敗する。検索結果に出ないことを「クローズ・削除済み」の根拠にせず、個別に取得して 403（未認可）・410（削除）・state で切り分ける。外部起票を数えるときは bot が大量起票する自分の自動化リポを `-- '-user:<自分>'` で除外する（`--limit` に埋もれる）。
 - 長いマークダウンを `--body` で直接渡すとシェルの問題が起きやすいので、`--body-file` でファイル経由で渡す。
+- 認可済みでも、`gh search` / REST の owner 指定なし検索は SAML 保護 org の非公開 repo の項目を返さないことがある（`search/issues` の `total_count` より返却件数が少ない。`--owner <org>`、REST は `org:<org>` を付けると出る）。org 配下の起票を数えるときは org 別に検索し、総数と照合する。
+- `gh api --paginate` は `--slurp` と `--jq` を併用できない。`gh search ... --jq` は `--` より前に置く（後ろだと検索語になり0件に見える）。
 

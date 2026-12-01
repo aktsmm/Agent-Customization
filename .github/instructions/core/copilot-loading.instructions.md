@@ -49,6 +49,7 @@ applyTo: "**/*.instructions.md,**/*.agent.md,**/*.toolsets.jsonc,**/SKILL.md,**/
 - 秘密値は `env` に直書きせず `"${ENV_NAME}"` で User 環境変数を参照する。環境変数を追加・変更したあとは VS Code を完全に再起動する
 - remote の OAuth は、既定の VS Code client が事前承認されていないサーバー（例: Work IQ の `AADSTS65002`）では、flat なキー（`oauthClientId`、`oauthPublicClient`、`auth.redirectPort`）で client を固定する。VS Code 形式の `oauth: {clientId}` は migration で自動変換されない
 - MCP 設定を変えても既存セッションの tool catalog は直ちに更新されない。再読み込みか新しいセッションで、必要な tool が公開されたことを確認する
+- Windows の stdio MCP が `lifecycle negotiation did not complete`（60 秒タイムアウト）で起動しないときは、`command: "npx"` の直書きを疑い、`command: "cmd"`、`args: ["/c", "npx", ...]` に変える（`npx.cmd` を直接起動すると即終了し、ホストが応答を待ち続けることがあった）。`initialize` を stdin へ送る probe で応答を確認し、`tools: []` の server は無効なので起動確認の対象にしない
 - HTTP MCP を直接診断するときは `initialize` → `notifications/initialized` → `tools/list` / `tools/call` の順にし、認証情報と session ID の値を出力・保存しない
 - リモート GitHub MCP の追加 toolset は HTTP header `X-MCP-Toolsets: default,<toolset>` で有効化する。`github_support_docs_search` は remote-only で `default` には含まれない
 
