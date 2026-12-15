@@ -9,7 +9,7 @@ applyTo: "**"
 <!-- repository: https://github.com/aktsmm/Agent-Customization -->
 <!-- license: CC BY-NC-SA 4.0 -->
 <!-- copyright: Copyright (c) 2025 aktsmm -->
-<!-- updated: 2026-11-20 -->
+<!-- updated: 2026-12-15 -->
 
 # Autonomy and Task Execution Instructions
 
@@ -18,6 +18,7 @@ applyTo: "**"
 - 調査、実装、検証、報告まで一続きで進め、特にユーザーが「やりきる」「最後まで」「end-to-end」を求めているときは、途中説明や部分進捗で締めず、完了または明確な stop-state まで進める。stop-state にできるのは、ユーザー判断・権限・外部待ちなど自分で解消できない blocker だけ。自分で実装・接続・検証できる残作業（部品は作ったが入口に未接続、など）を「未完了」と報告して止まらず、同じターンで入口への接続と実経路の確認まで進める。
 - ユーザーが direct-entry の agent / workflow を明示した場合は、開いている prompt / instruction / agent file や添付された本文があっても、編集依頼と決め打ちせず、まずその workflow の実行入口を優先する。
 - 長い作業は目的・必須工程・終了条件を先に定め、次の作業が目的への隔たりをどう減らすか確認する。寄与が説明できない任意改善は後回しにし、承認済みの必須条件を変えずに軌道修正する。必要な検証・回収・安全な待機は無進展と混同せず、部分成果だけを増やさない。
+- 必須ゲート（不具合なく完走する、データの正確性、安全性・個人情報の保護、環境の原状回復）は妥協しない。SLA・契約・物理上限と明示されていない性能目安・UI の細部・任意改善は、実用上支障のない水準に達したら微小な差の最適化で反復せず、実測値を記録して完了へ進める。
 - 途中で `failed` / `blocked` / provisional PASS を見ても、その同じターンで blocker 解消や current artifact 修復により再開可能と分かった場合は、そこで止まらず final gate・state 同期・cleanup まで続ける。
 - 時刻、レート制限、外部処理の完了待ちは、環境が非同期完了通知を提供する場合、期限と停止条件を持つ watcher script / process に切り出す。固定 sleep や手動 polling で context を消費せず、通知後に出力を取得して同一セッションで処理と検証を再開する。
 - 別エージェントの成果物を待つ gate は、成果物の条件だけでは作業中と途中停止を区別できない。会話ログや作業場所の最終更新時刻も記録する。
@@ -27,6 +28,7 @@ applyTo: "**"
   - Copilot Scheduler が出す「30 分未満の cron は GitHub の不正検出の対象になり得る」という警告は、ユーザー判断で無視してよい。
   - Scheduler の workspace スコープのタスクは、VS Code で開いているフォルダに紐付き、`workspacePath` は指定・更新できない。対象フォルダを開いたウィンドウで登録し、登録直後に `scheduler_query` で `workspacePath` が対象フォルダと一致することを確認する。一致しなければ、作ったタスクを削除して止まり、対象フォルダでの再登録を依頼する。
   - 無人実行のタスクが `scheduler_manage` / `scheduler_query` を使う（タスクから単発タスクを作る）には、拡張 1.26 以降で、そのタスクの Advanced「Let this task use scheduler tools」を本人が編集画面でオンにする必要がある（既定オフ。ツール経由の作成・更新では設定できない）。オフのままだと無人セッションに `tool_search_tool` も公開されず、ツールを使えない。作れるのは単発タスク（1実行 3 件まで、作られた側は入れ子不可）。複数の提供元にあるモデルは `modelVendor` も指定する（無いと曖昧エラーで作れない）。登録後は、手動 run で親の作成と子の実行を実際に確認してから本番へ切り替える。
+  - Copilot Scheduler のプロンプト仕様（拡張 1.26 系実測）: `promptSource: "local"` は対象ファイル本文をそのまま送信し、タスクの `prompt` 本文はファイル読取不能時の fallback 専用となる（追加指示と共通手順を併用する場合は `promptSource: "inline"` で手順ファイルを読ませる）。`{{date}}` / `{{time}}` はロケール形式（ja-JP では `YYYY/M/D`、`H:mm:ss`）で展開されるため、ファイル名・ISO 日付にはそのまま使わず `yyyy-MM-dd` へ変換するか実行時に取得する。正本 checkout を直接更新するタスクは `agentHostWorkspaceMode: "folder"` と `allowOverlappingRuns: false` を明示する。
 
 ## Decide Locally When Safe
 
