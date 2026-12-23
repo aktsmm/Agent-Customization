@@ -52,9 +52,9 @@ VS Code が認識する `description` / `applyTo` / `name` は、HTML コメン�
 
 ## HTML Metadata
 
-以下のメタ情報ブロックは YAML frontmatter の直後に置き、削除・改変しない。HTML コメントは同期・運用向けであり、VS Code の `description` ではない。
+以下のメタ情報は YAML frontmatter 直後の HTML コメントに置く。同期・運用向けで、VS Code の `description` ではない。既存メタは削除・改変しない。同期区分の変更だけは対象と理由を示し、明示承認を得てから行う。
 
-- `syncToGlobal: true`（または省略）
+- `syncToGlobal`（true / false / 省略）
 - `author: ...`
 - `repository: ...`
 - `license: ...`
@@ -73,8 +73,8 @@ VS Code が認識する `description` / `applyTo` / `name` は、HTML コメン�
 - 新規作成時は secret / 個人情報 / 環境固有値を直接書かずプレースホルダ化してよい
   - 例: `AZURE_TENANT_ID=<set-in-env>` / `GITHUB_TOKEN=<set-in-env>`
   - 参照が必要な場合は「環境変数/設定で渡す」旨を本文に書く（値は書かない）
-- 既存 file に secret / 個人情報 / 環境固有値がある場合でも、少なくとも `syncToGlobal: true` は付けない
-- 同期フローの責務は同期 skill（`sync-copilot-customizations`）側にある。この instruction は「同期しない設定になっていること」のチェックだけを要求する
+- 既存 file に secret / 個人情報 / 環境固有値があれば true にしない。既に true なら同期を止め、区分変更を確認する。false・省略・不明・競合も同期対象外。
+- `Sync-UserCustomizations.ps1` は入力直下の全文で true を false より先に探す。本文例による誤分類もあるので、メタと実判定を照合する。true は公開許可ではない。ここでは設定確認までとし、監査・承認を伴う同期は `sync-copilot-customizations` が扱う。
 
 ## Minimal Example
 

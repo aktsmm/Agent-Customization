@@ -8,22 +8,15 @@ applyTo: "**"
 <!-- repository: https://github.com/aktsmm/Agent-Customization -->
 <!-- license: CC BY-NC-SA 4.0 -->
 <!-- copyright: Copyright (c) 2025 aktsmm -->
-<!-- updated: 2026-10-28 -->
+<!-- updated: 2026-12-15 -->
 
 # Web Search Instructions
 
-Web 検索、ページ取得、最新情報確認、出典付き調査を行うときの共通ルール。
-
-## When to Use
-
-- 使う: 一般的な Web 検索やページ取得が必要なとき
-- 使う: 公式 Docs と並んで他社記事・コミュニティ情報・リリースノートを参照したいとき
-- 使わない: Microsoft / Azure / M365 中心の調査 → `microsoft-docs` を使う
+一般の Web 検索・取得、公式 Docs と他社記事・コミュニティ情報・リリースノートの併用に適用。Microsoft / Azure / M365 中心なら `microsoft-docs` を使う。
 
 ## Core Rules
 
-- Search と Fetch を混同しない。Search は候補 URL を探す行為、Fetch は既知 URL の本文を読む行為として扱う。
-- 検索結果のスニペットだけで仕様、制限、サポート状況、廃止、価格、セキュリティ事項を断定しない。重要な結論は元ページを取得して確認する。他の AI の要約やまとめ記事にある docs の引用・提供状況も同様に、原典で引用文を検索してから使い、見つからなければ「確認できず」とする。
+- Search は候補 URL の探索、Fetch は既知 URL の本文取得。重要な結論は元ページで確認し、仕様・制限・サポート・廃止・価格・セキュリティをスニペットで断定しない。AI 要約やまとめ記事の引用・提供状況も原典で検索し、該当文がなければ「確認できず」とする。
 - 公式ドキュメント、公式ブログ、公式リリースノート、標準仕様を優先する。非公式ブログや Q&A は補助根拠に留める。
 - URL 到達性チェックで `HEAD` が 400 / 405 でも即リンク切れと断定しない。`GET` で再確認してから判定する（短縮 URL や一部サイトは HEAD 非対応の場合がある）。
 - 静的取得（`web_fetch`・HTTP の本文）に出ない UI 部品（登録欄・ログイン後の表示・スクリプト描画）は「無い」の証拠にしない。実ブラウザの描画後の画面で確認してから報告する（イベントページの登録欄は、本文取得では出なかったが実画面には表示されていた）。
@@ -37,19 +30,19 @@ Web 検索、ページ取得、最新情報確認、出典付き調査を行う�
 2. Microsoft / Azure / Microsoft 365 関連は Microsoft Learn MCP（`microsoft_docs_search` など）を優先する。新機能、GA、Preview、Retirement は `mrc-mcp` の Azure Updates / M365 roadmap ツールを使う。
 3. OpenAI / ChatGPT / Codex / OpenAI API 関連は `openaiDeveloperDocs`（OpenAI Docs MCP）を優先する。利用不可または公式 Docs 外の情報が必要な場合は、OpenAI 公式 URL を直接取得してから汎用 Web 検索へ進む。
 4. Anthropic / Claude / Claude Code / Anthropic API 関連は、Platform Docs には `anthropicDocs`、Claude Code Docs には `claudeCodeDocs` を優先する。利用不可または公式 Docs 外の情報が必要な場合は、Anthropic 公式 URL を直接取得してから汎用 Web 検索へ進む。
-5. 公開 X 投稿・検索は FxTwitter API v2（X Corp. 非公式の第三者サービス）を優先してよい。既知投稿は `/2/status/{id}`、検索は `/2/search?q=<URL-encoded-query>&feed=latest&count=<1-100>`（次ページは `cursor.bottom`）で `code: 200` だけ採用する。`since:` / `until:`（YYYY-MM-DD）と `from:<handle>` が使えるが、実応答は `count=100` でも約 20 件で止まるため、期間・handle・キーワードで分割して再検索し、ハッシュタグ検索だけで網羅と判断しない。人気投稿も `latest` で集めて反応数でローカル sort し、反応数は候補発見にのみ使う。認証情報を渡さず、非公開・削除済み・大量継続収集に使わない。出典は原 X URL とリンク先の一次情報で確認する。
+5. 公開 X 投稿は FxTwitter API v2（X Corp. 非公式の第三者サービス）を1回だけ試してよい。キーワード検索は `GET /2/search?q=<URL-encoded-query>&feed=latest&count=<1-100>`、既知の投稿 URL は `GET /2/status/{id}`。HTTP 成功かつ JSON `code: 200` のときだけ採用する。失敗（429、404、503、タイムアウト、`code` が 200 以外）したら再試行せず、クエリを変えて同じ API を叩かず、汎用 Web 検索または許可済みブラウザへ切り替える。成功した検索の次ページだけ、既存の件数上限内で `cursor.bottom` を使ってよい。認証情報は渡さない。非公開・削除済み・大量継続収集には使わない。出典は原 X URL とリンク先の一次情報で確認する。空振りは不存在の証拠にしない。
 6. 汎用 Web 検索は `brave-search` MCP（`brave_web_search` など）を優先する。失敗時は Fallbacks に従う。
 7. 既知の公式 URL がある場合は、検索を挟まず `web_fetch` で直接取得してよい。
 
 ## Fallbacks
 
-Brave の 429 は、失敗した query を直列で 1 回だけ再試行する（並列実行直後も同じ）。429 が続くか Brave MCP が起動しない場合は、環境変数 `BRAVE_API_KEY` で Brave Search API を直接呼ぶ（`X-Subscription-Token` ヘッダー、キーは出力・ログに出さない）。重要な判断は元ページを Fetch して確認する。
+- [Brave の 429](https://api-dashboard.search.brave.com/documentation/guides/rate-limiting) は秒間制限 `RATE_LIMITED` だけ、一般の再試行上限の例外として失敗した同じ query を直列で最大2回再試行する（初回込み3回、並列実行直後も同じ）。待ちは順に1秒・2秒以上。各応答で `X-RateLimit-Reset` の先頭値（秒）がそれより長ければ従う。成功時は終了。月間上限 `QUOTA_LIMITED`、原因不明の429、待機不能、上限到達なら理由と再開条件を示して停止。429を別経路で回避しない。
+- Brave MCP 自体が起動しない場合は環境変数 `BRAVE_API_KEY` で Brave Search API を直接呼ぶ（`X-Subscription-Token` ヘッダー、キーは出力・ログに出さない）。重要な判断は元ページを Fetch して確認する。
 
 - DuckDuckGo HTML は bot 判定の人間確認ページが返るため使わない。確認ページの突破も試みない。
 - Brave で候補が足りない場合に限り、組み込みの `web_search` が利用できるホストでは read-only の URL 収集専用に使う。build / test / install / deploy / format / mutation には使わない。
-- 既知 URL の Fetch がブロック、タイムアウト、または利用不可なら、PowerShell では `Invoke-WebRequest -Uri <url> -Method Get -OutFile <tmp> -PassThru` を第一候補にする。HTTP ステータス、リダイレクト先、保存した本文を同じ経路で確認できる。
-- `Invoke-WebRequest` が失敗した場合は、`curl.exe -L --fail -o <tmp> <url>` を第二候補にする。TLS 検証を無効にするオプションは使わず、両方失敗した場合は未検証とする。
-- 日本語ページ、大容量ページ、バイナリは標準出力へパイプせず、`-OutFile` または `-o` で一時ファイルへ保存する。UTF-8 と期待する本文、応答サイズ、本文終端を確認し、重要な取得では別経路のバイト数またはハッシュも照合して一時ファイルを削除する。
+- 既知 URL の Fetch がブロック・タイムアウト・利用不可なら、PowerShell では `Invoke-WebRequest -Uri <url> -Method Get -OutFile <tmp> -PassThru`（HTTP 状態・転送先・本文を同時確認）、失敗時は `curl.exe -L --fail -o <tmp> <url>` の順。TLS 検証は切らず、両方失敗なら未検証。
+- 日本語・大容量ページ・バイナリは stdout に流さず `-OutFile` / `-o` で一時保存。UTF-8・期待する本文・サイズ・終端、重要時は別経路のバイト数かハッシュも照合し、一時ファイルを削除する。
 - フォールバック手順を追加・変更したタスクは、構文や diff だけで完了扱いにせず、実在ページでその経路を実行する。文字コードや応答サイズが論点なら、日本語ページと大容量ページを少なくとも 1 件ずつ試す。
 
 ## Reporting

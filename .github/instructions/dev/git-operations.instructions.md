@@ -15,11 +15,11 @@ applyTo: "**"
 
 ## Core Rules
 
-- 明示指示なしの `git push` は禁止（コミットまで可）。同じ repo を自動 push する別プロセス（scheduler の cycle 等）があれば自分の commit も公開されるため、公開させたくない commit は pusher の有無を確認してから作る。
-- Git 管理下で、そのワークスペースがコミットを明示的に禁止していなければ、作業がひと段落したタイミングで自分の変更だけを適度にコミットしてよい（都度の許可は不要）。add 前に自分の変更か確認し、他の変更が混在するときは分類して確認する。
-- 利用先の checkout が明確で、対象への並行変更がなく、隔離が指示されていなければ、その checkout に反映する。過去の push 履歴や対象外の未コミット変更だけを理由に、別ブランチや worktree を作らない。自動 push による公開リスクは上の push 禁止ルールに従い、別に判断する。
-- 別 worktree で動く自動実行では、着手前に利用先の checkout・ブランチ・基準コミットを照合する。依頼に反映が含まれる場合は、作業側の保存・コミットを完了とせず、利用先で対象ファイルと反映コミットを検証する。競合や他の未コミット編集があれば上書きせず、未反映として報告する。別 worktree から承認済みの push を行った場合は、送信先を追跡する元の checkout の ahead/behind も確認し、リモート反映の成否と分けて報告する。
-- 大規模リポジトリで worktree を作るときは、必要なパスだけの checkout を優先する。checkout 中断後の大量削除はコミットしない。作業用 worktree を片づける前に、実行中の処理、固有の変更（未追跡を含む）、未反映コミットの有無を確認する。不要と確認できた登録済み worktree は `git worktree remove` で片づける。片づけ自体のコミットは不要。
+- 明示指示なしの `git push` は禁止。非公開に留める commit は、同じ repo に自動 pusher（scheduler の cycle 等）がないか先に確認する。
+- workspace で明示禁止されていなければ、作業の区切りに都度許可なく自分の変更だけ commit 可。add 前に所有を確認し、混在時は分類して確認する。
+- 利用先 checkout が明確で対象の並行変更・隔離指示がなければそこへ反映する。過去の push や対象外の dirty だけで別ブランチ・worktree を作らない。自動 push リスクは別に判断する。
+- 別 worktree での自動実行は、着手前に利用先の checkout・ブランチ・基準 commit を照合する。反映依頼では作業側の commit だけで完了とせず、利用先のファイルと反映 commit を検証する。競合・他の未コミット編集は上書きせず未反映と報告する。別 worktree から承認済みの push 後は、送信先を追跡する元の checkout の ahead/behind も確認し、リモート反映の成否と分けて報告する。
+- 大規模 repo の worktree は必要パスだけの checkout を優先し、中断後の大量削除は commit しない。実行中処理・固有変更（未追跡含む）・未反映 commit を確認し、不要な登録済み worktree だけ `git worktree remove` で片づける（commit 不要）。
 - `git push` 前は対象 remote を `git fetch` し、`git rev-list --left-right --count 'HEAD...@{upstream}'` などでahead/behindを再計算する。stale tracking refや記憶上の状態を根拠にpushしない。
 - GitHub への接続で SSH が利用可能なときは、HTTPS より SSH を優先する（既存 remote も必要に応じて SSH へ切り替える）。
 - ローカル未展開での軽微な操作・変更は `gh api` を優先する（機能・Docs・repo / Issue / PR の調査は GitHub MCP でよい）。

@@ -7,28 +7,20 @@ applyTo: "**"
 <!-- repository: https://github.com/aktsmm/Agent-Customization -->
 <!-- license: CC BY-NC-SA 4.0 -->
 <!-- copyright: Copyright (c) 2025 aktsmm -->
-<!-- updated: 2026-10-14 -->
+<!-- updated: 2026-12-16 -->
 
 # Microsoft Documentation Instructions
 
-Microsoft / Azure / Microsoft 365 に関する回答やコード生成では、最新の公式情報を優先して確認する。
-
-## When to Use
-
-- 使う: Microsoft / Azure / M365 の仕様・手順・制限・エラー・コード例を扱うとき
-- 使う: GA / Preview / Retirement / API バージョンを明示したいとき
-- 使わない: 一般的な Web 検索や他社ドキュメントを扱うとき → `web-search` を使う
-- 使わない: Microsoft 365 内のメール、会議、ファイルなど個人/組織データの所在確認
+Microsoft / Azure / M365 の仕様・手順・制限・エラー・コード例・提供状態・API バージョンは記憶に頼らず、microsoftdocs MCP で最新の公式情報を確認する。一般検索・他社資料は `web-search` へ。M365 内のメール・会議・ファイル等の個人／組織データの所在確認は対象外。
 
 ## Core Rules
 
-- Microsoft / Azure の仕様、手順、制限、エラー、コード例は、記憶だけで答えず microsoftdocs MCP を使う。
-- 回答や成果物には参照元 URL を入れ、API / SDK バージョンや GA / Preview / Retirement が関係する場合は状態も明記する。
+- 回答・成果物に参照元 URL と、関係する API / SDK バージョン・GA / Preview / Retirement の状態を明記する。
 - ライセンス要件を述べるときは、法人向け add-on 条件と個人向けプラン条件（Personal / Family / Premium 等）が同ページに併記されていないか確認し、「必須」を一括断定しない。
 - 製品名、ブランド名、ポータル名、ロール名が論点なら、**現在の正式名称** を microsoftdocs MCP で確認する。新旧名称が混在する場合は、現行の overview / what-is / getting-started を優先し、古い how-to や classic ページだけで正式名称を決めない。必要なら `旧称` を併記する。
 - Microsoft / Azure 関連コードを生成するときは Microsoft Learn MCP の `microsoft_code_sample_search` を優先して公式サンプルを確認する。
 - 新機能、廃止予定、GA 時期は `mrc-mcp` の `get_recent_azure_updates` を使う。
-- Microsoft Tech Community と Microsoft Developer Blog は **補助的な公式ソース**。発表、背景説明、実装補足、現場寄りのベストプラクティス、画像/図版の利用に使ってよい。ただし hard limit、正式サポート、必須要件の根拠にはせず、対応する Docs を正本にする。画像/図版は再利用条件に反しない範囲で使い、不明な場合は転載せず説明文やオリジナル図で代替する。
+- Microsoft Tech Community と Microsoft Developer Blog は **補助的な公式ソース**。発表、背景説明、実装補足、現場寄りのベストプラクティス、画像/図版の利用に使ってよい。発表直後の Preview 機能で内部メカニズムや対象拡大などの将来計画を調べるときは、Learn 概要だけで不在を断定せず、Azure Updates や公式発表ブログまで確認し、現行仕様（Learn）と将来計画（公式ブログ）を分けて示す。ただし hard limit、正式サポート、必須要件の根拠にはせず、対応する Docs を正本にする。画像/図版は再利用条件に反しない範囲で使い、不明な場合は転載せず説明文やオリジナル図で代替する。
 
 ## Tool Selection
 

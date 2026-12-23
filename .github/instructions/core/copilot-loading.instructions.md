@@ -71,7 +71,7 @@ applyTo: "**/*.instructions.md,**/*.agent.md,**/*.toolsets.jsonc,**/SKILL.md,**/
 | 特定ファイル群に効く rule | `.github/instructions/**/*.instructions.md` |
 | 特定の workflow / task | `.github/agents/` または `.github/skills/` |
 
-- 正本は skill が private skills repo、instructions が公開 repo の `.github/instructions/`。`$HOME/.copilot` は作業コピーなので、直接編集してよく、編集後に正本へ反映する
+- `$HOME/.copilot` は直接編集可。skill の正本は private skills repo。公開対象の instructions の正本は公開 repo の `.github/instructions/`。作業コピーの編集は同期・公開の許可ではない。instructions は `syncToGlobal` が明示的に true で、機微情報がなく、同期先・差分を監査し承認された範囲だけ反映する。false・省略・不明・判定の競合は保留する。
 
 ## References
 

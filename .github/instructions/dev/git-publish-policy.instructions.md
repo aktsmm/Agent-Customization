@@ -20,17 +20,23 @@ description: "Git の公開同期ポリシー（repo visibility、.github/.vscod
 
 ## Persist the Decision
 
-- 初回確認結果は repo ローカルの `.git/info/repo-visibility-policy.json` に保存する。
+- 初回確認結果は対象 repo で `git rev-parse --git-path info` が返すディレクトリの `repo-visibility-policy.json` に保存する。linked worktree では `.git` はファイルで、info は共有される。
 - 参照キーは `origin URL` 推奨。
 - 方針変更の明示指示がない限り、同じ質問を繰り返さない。
 - `.git/info/` 配下は Git 管理外なので、追加の ignore 設定は不要。
 
 ## Non-Public Mode
 
-- 追跡を止めるときは `git rm --cached` でインデックスから外し、`.gitignore` に `/.github/` `/.vscode/` を追加する。
-- ローカル実ファイルは削除しない。
-- 追跡するのは「リポジトリ公開に必要なファイル」だけにする。
-- `.github` は workflow / automation / 運用上必要なメタデータのみ追跡し、不要な補助資料は追跡しない。
+- 全体を除外するなら `.gitignore` に `/.github/` と `/.vscode/` を追加する。追跡済みには効かないため、追跡を止める対象だけ `git rm --cached -- <path>` で外し、実ファイルは残す。
+- 公開に必要で承認済みの workflow・automation・運用メタデータだけを例外にする。例：`ci.yml` だけなら `/.github/` の代わりに次を順に書く。親を除外したまま子だけ再包含はできない。
+
+```gitignore
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/ci.yml
+```
+
 - private/internal repo内だけで使う画面証跡は、tenant/subscription/resource等の環境識別子をマスク必須にしない。public repoまたは外部共有ではマスクし、visibilityに関係なくsecret・token・資格情報を含めない。
 
 ## Internal Notes in Public Repositories
