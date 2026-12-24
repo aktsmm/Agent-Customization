@@ -7,7 +7,7 @@ description: "Microsoft 365 の照会・操作と Scheduler の定期収集で�
 <!-- repository: https://github.com/aktsmm/Agent-Customization -->
 <!-- license: CC BY-NC-SA 4.0 -->
 <!-- copyright: Copyright (c) 2025 aktsmm -->
-<!-- updated: 2026-12-23 -->
+<!-- updated: 2026-12-24 -->
 
 # Microsoft WorkIQ Instructions
 
@@ -45,7 +45,7 @@ description: "Microsoft 365 の照会・操作と Scheduler の定期収集で�
 - 参加者を含む予定の作成・更新（`attendees` の追加も）は招待を即送信する。承認済みの宛先だけで行い、先に参加者なしで保存して読み戻す。Teams 会議が不要なら `isOnlineMeeting: false` を明示し、送信後は送信済みアイテム（`eventMessageRequest`）と予定の宛先・オンライン会議を読み戻す。
 - Teams投稿は、本人が文面と宛先チャットを承認し投稿を明示許可した場合だけ行う。既存の1:1チャットへ続けて投稿する前は、直近のメッセージを読み直し、相手がすでに返信・確認した内容を繰り返さず、不足分だけを書く。
 - Teams で相手に依頼・相談する文面と投稿には、1:1 チャットでも @メンションを付ける（メンションがないと通知されない設定の人がいる。ユーザー指示 2026-12-23）。手で貼る文面なら、候補から選び直すよう伝える。
-- 顧客向けのTeams投稿は、確認できた事実から導ける候補・進め方を先に書き、「見当たりません」「確認中」の列挙や調査の限界の説明を本文に並べない。資料・SRなど既存の経路で扱っている事項（障害のPIRなど）は、投稿で重ねて約束しない（ユーザー指示 2026-12-16）。Teams の依頼投稿には、メールの署名や「空いた席のご活用を」のような定型の添え書きを付けない（ユーザー指示 2026-12-17）。
+- 顧客向けのTeams投稿は、確認できた事実から導ける候補・進め方を先に書き、「見当たりません」「確認中」の列挙や調査の限界の説明を本文に並べない。資料・SRなど既存の経路で扱っている事項（障害のPIRなど）は、投稿で重ねて約束しない（ユーザー指示 2026-12-16）。Teams の依頼投稿には、メールの署名や「空いた席のご活用を」のような定型の添え書きを付けない（ユーザー指示 2026-12-17）。受け手の行動に要らない、こちらの方針・段取りの説明も足さない（ユーザー指示 2026-12-24）。
 - Teamsの宛先は `get_schema` とチャットメンバー取得で userId を確認し、過去メモ・推測のIDは使わない。1:1チャットは `/me/chats?$filter=chatType eq 'oneOnOne'` が一部しか返さないことがあるため、相手の userId（`/users?$filter=mail eq '…'`）から `19:{自分のuserId}_{相手のuserId}@unq.gbl.spaces` を組み立てて `/me/chats/{chatId}/messages` を直接 `fetch` し、実在と直近の内容を確認してから投稿する。HTMLの `mentions` と本文の `<at id>` を対応させ、`mentionText` と `<at>` 内はプロフィール表示名のままにする。チャネルのタグメンションは `/teams/{id}/tags` で確認した `id`・`displayName` を `mentioned.tag`（`@odata.type: "#microsoft.graph.teamworkTagIdentity"`）に渡し、`/tags/{tagId}/members` に含まれる人への重複個人メンションは省く。日本語の呼び名・「さん」は入れず、呼び名は `<at>` の外に書く（ユーザー指定 2026-11-19）。
 - Teamsの本文は `<br>` で区切るより項目ごとの `<p>` と間の `<p><br></p>` を使う。体裁修正は削除・再投稿せず、更新で本文と `mentions` を再送する（チャネルの返信編集は `/teams/{teamId}/channels/{channelId}/messages/{messageId}/replies/{replyId}` の `update_entity` で 204）。投稿・更新後は `fetch` で本文・メンション先・編集時刻を読み戻す。
 
@@ -81,7 +81,7 @@ description: "Microsoft 365 の照会・操作と Scheduler の定期収集で�
 
 - 下書き機能自体がない場合、通常メール・出張申請とも本人がMarkdownで確認し保存を指示した版だけ新Outlook／Webで保存可。本人・テナント・宛先・件名・本文・重複なしを確認し、同じ下書きを開き直して照合する。送信しない。認証失敗は機能不在ではない。
 
-- 共有リンクのファイル読み取り: クラウド版の `fetch` / `fetch_blob` で `/shares/u!<リンクをbase64url化>/driveItem` と `/driveItem/content` が読める（2026-11-06 観測）。ラベル暗号化の OLE ならExcel COMの読み取り専用で開く。読めても書込み権限は別。
+- 共有リンクのファイル読み取り: クラウド版の `fetch` / `fetch_blob` で `/shares/u!<リンクをbase64url化>/driveItem` と `/driveItem/content` が読める（2026-11-06 観測）。ラベル暗号化の OLE ならExcel COMの読み取り専用で開く。読めても書込み権限は別。別テナントのリンクは `/shares` が `Invalid hostname for this tenancy` になる。承認済みブラウザで開くと相手テナントへのゲスト参加の同意が出ることがあり、同意は本人が明示承認した場合だけ行う（2026-12-24 観測）。
 - ファイル取得・保存: 承認済みブラウザでSharePoint RESTの `GetFolderByServerRelativeUrl(...)/Files` または `_api/search/query` を使える。Azure CLIトークンのファイル権限を保証せず、403を無条件に再試行しない。
 - チャネル投稿へのファイル添付: クラウド版の `getUploadFileDetails` が403のときは、API の別経路で回避せず停止して本人に確認する。本人が画面操作を指示した場合に限り、Teams Web の通常の投稿画面（添付ボタン→このデバイスからアップロード）で投稿・添付する。メンションは画面で候補を選び、投稿後に `fetch` で本文・メンション・添付を読み戻す（2026-12-16 実績）。
 - ディレクトリ: `az account get-access-token --resource https://graph.microsoft.com` 等の承認済み認証で権限を確認し、Graphのユーザー・manager・グループを照会できる。トークンは表示・保存せず、ファイルの403からディレクトリも不能としない。
