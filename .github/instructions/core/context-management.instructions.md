@@ -32,7 +32,7 @@ Customization 資産を編集するときの量、粒度、自己完結性のル
 ## Scope and Primitive
 
 - 詳細手順、長い recipe、persona、ドメイン固有規則は always-on に置かない。
-- workspace の instruction と `AGENTS.md` には、その repo 固有の内容だけを書く。どの repo でも成り立つ汎用ルールは個人（`~/.copilot`）側に置き、workspace に重複して書かない。
+- workspace の instruction と `AGENTS.md` には、その repo 固有の内容だけを書く。個人の既定は個人設定に、作業手順は適用範囲に合う Skill に置く。複数の repo で使えるだけで個人設定に分類せず、重複して書かない。
 - always-on の入口 file には routing と少数の global guardrails だけ残す。
 - `tasks.json` のような registry file を実行履歴や試行錯誤ログの置き場にしない。
 - instruction / skill / agent / hook は最小の primitive を選ぶ。単純な primitive で解けるなら agent 化しない。

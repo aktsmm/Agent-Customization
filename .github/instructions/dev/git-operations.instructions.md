@@ -20,7 +20,7 @@ applyTo: "**"
 - 利用先 checkout が明確で対象の並行変更・隔離指示がなければそこへ反映する。過去の push や対象外の dirty だけで別ブランチ・worktree を作らない。自動 push リスクは別に判断する。
 - 別 worktree での自動実行は、着手前に利用先の checkout・ブランチ・基準 commit を照合する。反映依頼では作業側の commit だけで完了とせず、利用先のファイルと反映 commit を検証する。競合・他の未コミット編集は上書きせず未反映と報告する。別 worktree から承認済みの push 後は、送信先を追跡する元の checkout の ahead/behind も確認し、リモート反映の成否と分けて報告する。
 - 大規模 repo の worktree は必要パスだけの checkout を優先し、中断後の大量削除は commit しない。実行中処理・固有変更（未追跡含む）・未反映 commit を確認し、不要な登録済み worktree だけ `git worktree remove` で片づける（commit 不要）。
-- `git push` 前は対象 remote を `git fetch` し、`git rev-list --left-right --count 'HEAD...@{upstream}'` などでahead/behindを再計算する。stale tracking refや記憶上の状態を根拠にpushしない。
+- `git push` 前は対象 remote を `git fetch` し、実際の送信先との ahead/behind を再計算する（送信先が upstream なら `git rev-list --left-right --count 'HEAD...@{upstream}'` など）。古い追跡情報や記憶に頼らず、以前の分を含む送信予定の全コミットを承認範囲と照合する。範囲外があれば停止する。push 後は送信先の ref が意図した SHA と一致するか確認する。
 - GitHub への接続で SSH が利用可能なときは、HTTPS より SSH を優先する（既存 remote も必要に応じて SSH へ切り替える）。
 - ローカル未展開での軽微な操作・変更は `gh api` を優先する（機能・Docs・repo / Issue / PR の調査は GitHub MCP でよい）。
 - 成果物に絶対パスを埋め込まない（相対パスで扱う）。
